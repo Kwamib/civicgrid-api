@@ -141,6 +141,10 @@ webhookDrain:
   backoffLimit: 0                # don't retry a failed run; the next tick re-drains
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 3
+  # Delete a finished Job (and its pod) after 12 hours. A single failed run
+  # otherwise stays until 3 newer failures replace it, and KubeJobFailed keeps
+  # re-alerting for days. 12h leaves time to read a night-time failure's logs.
+  ttlSecondsAfterFinished: 43200
   resources:
     requests:
       cpu: 25m

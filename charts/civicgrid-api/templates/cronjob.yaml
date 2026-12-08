@@ -19,6 +19,8 @@ spec:
       # Hard ceiling on a single run so a hung job can't block the next tick.
       activeDeadlineSeconds: {{ .Values.webhookDrain.activeDeadlineSeconds }}
       backoffLimit: {{ .Values.webhookDrain.backoffLimit }}
+      # Clean up finished Jobs, so one failed run doesn't re-alert for days.
+      ttlSecondsAfterFinished: {{ .Values.webhookDrain.ttlSecondsAfterFinished }}
       template:
         metadata:
           labels:
