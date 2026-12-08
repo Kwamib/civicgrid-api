@@ -271,7 +271,7 @@ def list_cities(
         select
             c.id, c.city, c.state_code, c.state_name, c.county, c.metro_area,
             c.city_type, c.population, c.median_household_income, c.median_age,
-            c.land_area_sq_mi, c.population_density,
+            c.land_area_sq_mi, c.population_density, c.latitude, c.longitude,
             c.city_budget_text, c.city_budget_numeric, c.city_hall_phone, c.url,
             l.full_name        as leader_name,
             l.leader_title     as leader_title,
@@ -333,7 +333,7 @@ def all_cities(request: Request):
         select
             c.id, c.city, c.state_code, c.state_name, c.county, c.metro_area,
             c.city_type, c.population, c.median_household_income, c.median_age,
-            c.land_area_sq_mi, c.population_density,
+            c.land_area_sq_mi, c.population_density, c.latitude, c.longitude,
             c.city_budget_text, c.city_budget_numeric, c.city_hall_phone, c.url,
             l.full_name        as leader_name,
             l.leader_title     as leader_title,
@@ -438,7 +438,7 @@ def get_city_by_slug(slug: str):
         select
             c.id, c.city, c.state_code, c.state_name, c.county, c.metro_area,
             c.city_type, c.population, c.median_household_income, c.median_age,
-            c.land_area_sq_mi, c.population_density,
+            c.land_area_sq_mi, c.population_density, c.latitude, c.longitude,
             c.city_budget_text, c.city_budget_numeric, c.city_hall_phone, c.url,
             l.full_name        as leader_name,
             l.leader_title     as leader_title,
