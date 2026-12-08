@@ -23,7 +23,7 @@ import os
 
 log = logging.getLogger("civicgrid.cache")
 
-CITIES_ALL_KEY = "cache:cities:all:v1"
+CITIES_ALL_KEY = "cache:cities:all:v2"  # bump when the response shape changes (v2: latitude, longitude)
 CITIES_ALL_TTL = 3600  # seconds; data changes weekly at most
 
 _client = None
