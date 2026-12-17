@@ -19,6 +19,7 @@ from app.admin import attach_admin_routes
 from app.auth import AuthMiddleware
 from app.export import attach_export_routes
 from app.me import attach_me_routes
+from app.party import PUBLIC_PARTY_SQL
 from app.rate_limit import RateLimitMiddleware
 from app.review import attach_review_routes
 from app.states import attach_state_routes
@@ -275,7 +276,7 @@ def list_cities(
             c.city_budget_text, c.city_budget_numeric, c.city_hall_phone, c.url,
             l.full_name        as leader_name,
             l.leader_title     as leader_title,
-            l.political_party  as leader_party,
+            {PUBLIC_PARTY_SQL} as leader_party,
             l.year_elected     as leader_year_elected,
             l.next_election_year as leader_next_election,{ADMINISTRATOR_COLUMNS}
 {VERIFICATION_COLUMNS}
@@ -337,7 +338,7 @@ def all_cities(request: Request):
             c.city_budget_text, c.city_budget_numeric, c.city_hall_phone, c.url,
             l.full_name        as leader_name,
             l.leader_title     as leader_title,
-            l.political_party  as leader_party,
+            {PUBLIC_PARTY_SQL} as leader_party,
             l.year_elected     as leader_year_elected,
             l.next_election_year as leader_next_election,{ADMINISTRATOR_COLUMNS}
 {VERIFICATION_COLUMNS}
@@ -442,7 +443,7 @@ def get_city_by_slug(slug: str):
             c.city_budget_text, c.city_budget_numeric, c.city_hall_phone, c.url,
             l.full_name        as leader_name,
             l.leader_title     as leader_title,
-            l.political_party  as leader_party,
+            {PUBLIC_PARTY_SQL} as leader_party,
             l.year_elected     as leader_year_elected,
             l.next_election_year as leader_next_election,{ADMINISTRATOR_COLUMNS}
 {VERIFICATION_COLUMNS}
@@ -472,7 +473,7 @@ def get_city(city_id: int):
                 c.*,
                 l.full_name        as leader_name,
                 l.leader_title     as leader_title,
-                l.political_party  as leader_party,
+                {PUBLIC_PARTY_SQL} as leader_party,
                 l.year_elected     as leader_year_elected,
                 l.next_election_year as leader_next_election,{ADMINISTRATOR_COLUMNS}
                 l.tenure_years     as leader_tenure
@@ -506,7 +507,8 @@ def list_current_leaders(
     params: list = [role]
 
     if party:
-        where.append("l.political_party = %s")
+        # Same rule as the party shown: only cities of 250,000+ with a real party.
+        where.append(f"{PUBLIC_PARTY_SQL} = %s")
         params.append(party)
     if state:
         where.append("c.state_code = %s")
@@ -517,7 +519,8 @@ def list_current_leaders(
 
     sql = f"""
         select
-            l.id, l.full_name, l.last_name, l.leader_title, l.role, l.political_party,
+            l.id, l.full_name, l.last_name, l.leader_title, l.role,
+            {PUBLIC_PARTY_SQL} as political_party,
             l.year_elected, l.next_election_year, l.tenure_years, l.term_length_years,
             c.id as city_id, c.city, c.state_code, c.state_name, c.population
         from leaders l
@@ -555,11 +558,12 @@ def stats():
         """)
         cities_by_type = cur.fetchall()
 
-        cur.execute("""
-            select coalesce(political_party, 'Unknown') as party, count(*) as n
-            from leaders
-            where is_current = true and role = 'chief_executive'
-            group by political_party
+        cur.execute(f"""
+            select coalesce({PUBLIC_PARTY_SQL}, 'Unknown') as party, count(*) as n
+            from leaders l
+            join cities c on c.id = l.city_id
+            where l.is_current = true and l.role = 'chief_executive'
+            group by 1
             order by n desc
         """)
         leaders_by_party = cur.fetchall()

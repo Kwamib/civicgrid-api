@@ -16,7 +16,7 @@ Read-only REST API serving US municipal leadership data — 3,000+ mayors and ci
 - `GET /health` — liveness + DB readiness
 - `GET /cities` — list with filters (state, city_type, population, search)
 - `GET /cities/{id}` — single city with current leader and provenance
-- `GET /leaders/current` — current leaders, filterable by party and state
+- `GET /leaders/current` — current leaders, filterable by party and state. Party is shown (and filterable) only for cities of 250,000+ with a sourced party; otherwise null
 - `GET /stats` — aggregate counts
 
 Swagger UI at `/docs`.

@@ -16,6 +16,7 @@ from datetime import UTC, datetime
 from fastapi import Request, Response
 
 from app.access import require_bulk_export
+from app.party import PUBLIC_PARTY_SQL
 
 
 def attach_export_routes(app, get_cursor):
@@ -38,11 +39,11 @@ def attach_export_routes(app, get_cursor):
         Paid tiers only (see app/access.py).
         """
         require_bulk_export(request)
-        sql = """
+        sql = f"""
             select
                 c.id as city_id, c.city, c.state_code, c.state_name, c.population,
                 l.id as leader_id, l.full_name, l.last_name, l.leader_title, l.role,
-                l.political_party, l.year_elected, l.next_election_year,
+                {PUBLIC_PARTY_SQL} as political_party, l.year_elected, l.next_election_year,
                 l.tenure_years, l.term_length_years, l.is_current,
                 l.created_at, l.updated_at
             from cities c

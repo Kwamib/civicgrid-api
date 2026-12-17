@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from fastapi import HTTPException
 
+from app.party import PUBLIC_PARTY_SQL
+
 # Per-state city aggregates. {where} is empty for the list endpoint or a
 # "where c.state_code = %s" clause for the single-state detail endpoint.
 _CITY_AGG_SQL = """
@@ -38,16 +40,18 @@ _CITY_AGG_SQL = """
 
 # Current-leader party breakdown per state (chief executives only, so a city
 # with an administrator isn't counted twice).
-_PARTY_AGG_SQL = """
+# Party follows the public rule (app/party.py): only cities of 250,000+ count
+# toward a party; the rest are "Unknown".
+_PARTY_AGG_SQL = f"""
     select
         c.state_code,
-        coalesce(l.political_party, 'Unknown') as party,
+        coalesce({PUBLIC_PARTY_SQL}, 'Unknown') as party,
         count(*) as n
     from cities c
     join leaders l on l.city_id = c.id and l.is_current = true
                    and l.role = 'chief_executive'
-    {where}
-    group by c.state_code, coalesce(l.political_party, 'Unknown')
+    {{where}}
+    group by 1, 2
     order by c.state_code, n desc
 """
 
